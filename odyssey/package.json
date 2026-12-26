@@ -1,0 +1,10 @@
+{
+  "name": "zhouliu-odyssey",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "周流世界 Zhou LIU Odyssey — 为周周打造的 3D 双人游戏乐园",
+  "scripts": {
+    "dev": "npx --yes serve -l 4173 ."
+  }
+}

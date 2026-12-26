@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030a18">
+<meta name="description" content="周流世界 Zhou LIU Odyssey — 送给周周的 3D 双人游戏乐园，由 noel-aurora 圣诞树迭代而来。">
+<title>周流世界 · Zhou LIU Odyssey</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='27' font-size='27'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="周流世界 3D 场景"></canvas>
+  <div id="vignette"></div>
+
+  <!-- 封面：完整继承 noel-aurora 的「周周亲启」贺卡 -->
+  <section id="card">
+    <img class="seal" src="./assets/seal.webp" alt="">
+    <small>✦　12 · 25　✦</small>
+    <img class="lettering" src="./assets/lettering.webp" alt="Merry Christmas">
+    <strong>周流世界 · 周周亲启</strong>
+    <p class="sub">ZHOU LIU ODYSSEY　·　送给周周与刘的 3D 游戏乐园</p>
+    <div class="actions">
+      <button id="open" class="primary" type="button"><svg viewBox="0 0 24 24"><path d="M12 1 6 9h3l-5 5.5h4L3 20h18l-5-5.5h4L15 9h3ZM12 20v3"/></svg>开启周流世界</button>
+      <a class="ghost" href="./legacy/index.html">回看原版圣诞树 ✦</a>
+    </div>
+    <div id="load-state">星光正在汇聚…</div>
+  </section>
+
+  <!-- 世界 HUD -->
+  <div id="hud">
+    <div id="brand"><b>周流世界</b><span>ZHOU LIU ODYSSEY</span></div>
+    <div id="topbar">
+      <button id="music" class="ui-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="5.9" cy="17.7" rx="3.1" ry="2.5"/><ellipse cx="16.9" cy="15.7" rx="3.1" ry="2.5"/></svg><span>听音乐</span></button>
+      <button id="room-btn" class="ui-btn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 11a3 3 0 1 0 0-6M18 14a5 5 0 0 1 3 4v2"/></svg><span>双人房间</span><i class="dot off"></i></button>
+      <button id="lib-btn" class="ui-btn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>游戏库</span></button>
+      <button id="pad-btn" class="ui-btn" type="button" title="手柄状态"><svg viewBox="0 0 24 24"><path d="M6 8h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.2 2L14 15h-4l-2.8 2A3 3 0 0 1 2 15v-3a4 4 0 0 1 4-4Z"/><path d="M7 11v4M5 13h4M16 12h.1M18 14h.1"/></svg><span>手柄</span><i class="dot off"></i></button>
+    </div>
+
+    <div id="source" aria-hidden="true"><div class="file"><svg viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11m0-11-19 11M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-.5-1-4M17 18.5l-1-4 4-.5M4 14l4 .5-1 4M17 5.5l-1 4 4 .5"/></svg>odyssey.js</div><div id="code"></div></div>
+
+    <section id="message">
+      <h1><img src="./assets/lettering.webp" alt="Merry Christmas"></h1>
+      <h2>周周，欢迎来到周流世界</h2>
+      <p id="wish" aria-live="polite">愿你岁岁平安，所愿皆成真</p>
+      <div class="ornament" aria-hidden="true">✦</div>
+    </section>
+
+    <div id="controls">
+      <kbd>W A S D</kbd> 行走　<kbd>鼠标</kbd> 视角　<kbd>空格</kbd> 跳跃　<kbd>E</kbd> 交互<br>
+      <kbd>1–7</kbd> 切换星形　<kbd>G</kbd> 游戏库　<kbd>R</kbd> 房间　<kbd>M</kbd> 音乐　<kbd>Esc</kbd> 释放鼠标
+    </div>
+    <div id="prompt"></div>
+    <div id="hint">点击画面锁定视角 · 走近拱门按 E 进入</div>
+
+    <nav aria-label="切换圣诞粒子形态">
+      <button aria-label="圣诞树" title="圣诞树" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 1 6 9h3l-5 5.5h4L3 20h18l-5-5.5h4L15 9h3ZM12 20v3"/></svg></button>
+      <button aria-label="雪花" title="雪花" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11m0-11-19 11M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-.5-1-4M17 18.5l-1-4 4-.5M4 14l4 .5-1 4M17 5.5l-1 4 4 .5"/></svg></button>
+      <button aria-label="驯鹿" title="驯鹿" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 10C7 6 1 9 2 2M6 7l1-5m9 8c1-4 7-1 6-8m-4 5-1-5M8 12Q1 9 2 12q1 3 6 3m8-3q7-3 6 0-1 3-6 3M12 10Q5 10 9 19q3 6 6 0 4-9-3-9ZM10.5 18h3"/></svg></button>
+      <button aria-label="雪人" title="雪人" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M8 7V2h8v5M7 7q-2 7 5 7t5-7M7 13q-8 9 5 9t5-9M10 10h.1m4 0h.1m-2 7v1"/></svg></button>
+      <button aria-label="铃铛" title="铃铛" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 18h16q-3-4-3-9a5 5 0 0 0-10 0q0 5-3 9ZM12 2v2M9 20q3 4 6 0M6 15h12"/></svg></button>
+      <button aria-label="礼物" title="礼物" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C-1 8 7-6 12 8 17-6 25 8 12 8Z"/></svg></button>
+      <button aria-label="星光爱心" title="星光爱心" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21 3.7 12.5C-2 5.8 6.9 0 12 6c5.1-6 14 0 8.3 6.5Z"/></svg></button>
+      <b></b>
+      <button id="pause" aria-label="暂停轮播" title="暂停轮播"><svg viewBox="0 0 24 24"><path class="stop" stroke-width="2.7" d="M8 5v14M16 5v14"/><path class="play" d="M6 4v16l13-8Z"/></svg></button>
+      <button id="nav-lib" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>游戏库</button>
+    </nav>
+  </div>
+
+  <!-- 游戏库 -->
+  <div id="lib-panel" class="panel" aria-hidden="true">
+    <div class="panel-inner">
+      <div class="panel-head">
+        <div><h3>周流游戏库</h3><div class="meta">SHARED ARCADE · <span id="lib-count"></span></div></div>
+        <button class="close-x" data-close="lib-panel" type="button" aria-label="关闭">✕</button>
+      </div>
+      <input id="search" type="search" placeholder="搜索小游戏，例如：双人、雪、记忆…">
+      <div id="tabs" class="tabs"></div>
+      <div id="lib-grid" class="grid"></div>
+    </div>
+  </div>
+
+  <!-- 双人房间 -->
+  <div id="room-panel" class="panel" aria-hidden="true">
+    <div class="panel-inner">
+      <div class="panel-head">
+        <div><h3>双人联机房间</h3><div class="meta">CO-OP ROOM · 与周周共享同一个世界</div></div>
+        <button class="close-x" data-close="room-panel" type="button" aria-label="关闭">✕</button>
+      </div>
+      <p style="margin:0;color:#b9cde0;font-size:13px;line-height:1.8">
+        同一个房间码下，两人在 3D 世界里互相可见、同步移动。默认走本机双标签页零配置联机；填入信令地址后即可异地 WebRTC 联机。
+      </p>
+      <div class="room-row">
+        <button id="room-create" class="ui-btn gold" type="button">创建房间</button>
+        <input id="room-input" class="ui-btn" style="width:190px;background:#041022aa" placeholder="输入房间码" value="">
+        <button id="room-join" class="ui-btn" type="button">加入房间</button>
+        <div id="room-code" class="room-code">----</div>
+      </div>
+      <div class="room-row">
+        <input id="signal-input" style="flex:1;min-width:240px;padding:9px 14px;border-radius:10px;border:1px solid #ffffff28;background:#041022aa;color:#f6eed9;font:12px Consolas,monospace" placeholder="异地联机信令 WebSocket 地址（可选，如 wss://your-server/signal）">
+      </div>
+      <div id="room-status">尚未创建房间</div>
+      <div id="room-log"></div>
+    </div>
+  </div>
+
+  <!-- 小游戏舞台 -->
+  <div id="game-stage">
+    <div id="game-head">
+      <h3 id="game-title"></h3>
+      <div style="display:flex;gap:14px;align-items:center">
+        <span id="game-score"></span>
+        <button class="close-x" id="game-close" type="button" aria-label="退出游戏">✕</button>
+      </div>
+    </div>
+    <div id="game-canvas-wrap"><canvas id="game-canvas"></canvas></div>
+    <div id="game-foot">按 Esc 或点击 ✕ 返回周流世界</div>
+  </div>
+
+  <audio id="song" preload="none" loop src="./assets/noel.mp3"></audio>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
